@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() <= 120 &&
+             data.country is string && data.country.size() <= 80 &&
+             data.schoolName is string && data.schoolName.size() <= 150 &&
+             data.curriculum is string && data.curriculum.size() <= 60 &&
+             data.currentGrade is string && data.currentGrade.size() <= 40 &&
+             data.graduationYear is int && data.graduationYear >= 2024 && data.graduationYear <= 2036 &&
+             data.entryYear is int && data.entryYear >= 2024 && data.entryYear <= 2036 &&
+             data.applicationPlan is string && data.applicationPlan.size() <= 60 &&
+             data.intendedMajors is string && data.intendedMajors.size() <= 300 &&
+             data.targetUniversities is string && data.targetUniversities.size() <= 1000 &&
+             data.needsFinancialAid is bool &&
+             data.flagshipInterests is string && data.flagshipInterests.size() <= 1500 &&
+             data.enabledModulesCsv is string && data.enabledModulesCsv.size() <= 600 &&
+             data.ageGroup in ['UNDER_18', 'ADULT_18_PLUS'] &&
+             data.parentGuardianEmail is string && data.parentGuardianEmail.size() <= 160 &&
+             data.parentConsentGranted is bool &&
+             data.onboardingStep is int && data.onboardingStep >= 1 && data.onboardingStep <= 7 &&
+             data.onboardingCompleted is bool &&
+             data.aiEnabled is bool &&
+             data.aiSharingLevel in ['MINIMAL', 'PLAN_ONLY', 'FULL'] &&
+             data.aiTone in ['DIRECT', 'ENCOURAGING', 'BALANCED'] &&
+             data.appLockPin is string && data.appLockPin.size() <= 12 &&
+             data.aiRequestCountToday is int && data.aiRequestCountToday >= 0 && data.aiRequestCountToday <= 10000 &&
+             data.aiRequestCountMonth is int && data.aiRequestCountMonth >= 0 && data.aiRequestCountMonth <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAscentItem(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.moduleType is string && data.moduleType.size() >= 1 && data.moduleType.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.subtitle is string && data.subtitle.size() <= 300 &&
+             data.status in ['TODO', 'IN_PROGRESS', 'DONE', 'OVERDUE'] &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             data.dueDateEpochDay is int && data.dueDateEpochDay >= 0 && data.dueDateEpochDay <= 100000 &&
+             data.notes is string && data.notes.size() <= 5000 &&
+             data.linkUrl is string && data.linkUrl.size() <= 500 &&
+             (data.metricValue is int || data.metricValue is float) &&
+             (data.secondaryMetric is int || data.secondaryMetric is float) &&
+             data.quarterTag is string && data.quarterTag.size() <= 60 &&
+             data.validationCategory is string && data.validationCategory.size() <= 80 &&
+             data.customFieldsSummary is string && data.customFieldsSummary.size() <= 2000 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiMessage(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.featureMode is string && data.featureMode.size() >= 1 && data.featureMode.size() <= 60 &&
+             data.senderRole in ['USER', 'MENTOR'] &&
+             data.contentText is string && data.contentText.size() >= 1 && data.contentText.size() <= 12000 &&
+             data.sharingLevelUsed is string && data.sharingLevelUsed.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'country', 'schoolName', 'curriculum', 'currentGrade',
+                         'graduationYear', 'entryYear', 'applicationPlan', 'intendedMajors', 'targetUniversities',
+                         'needsFinancialAid', 'flagshipInterests', 'enabledModulesCsv', 'ageGroup',
+                         'parentGuardianEmail', 'parentConsentGranted', 'onboardingStep', 'onboardingCompleted',
+                         'aiEnabled', 'aiSharingLevel', 'aiTone', 'appLockPin',
+                         'aiRequestCountToday', 'aiRequestCountMonth', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'country', 'schoolName', 'curriculum', 'currentGrade',
+                         'graduationYear', 'entryYear', 'applicationPlan', 'intendedMajors', 'targetUniversities',
+                         'needsFinancialAid', 'flagshipInterests', 'enabledModulesCsv', 'ageGroup',
+                         'parentGuardianEmail', 'parentConsentGranted', 'onboardingStep', 'onboardingCompleted',
+                         'aiEnabled', 'aiSharingLevel', 'aiTone', 'appLockPin',
+                         'aiRequestCountToday', 'aiRequestCountMonth', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       isValidProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fullName', 'country', 'schoolName', 'curriculum', 'currentGrade',
+                         'graduationYear', 'entryYear', 'applicationPlan', 'intendedMajors', 'targetUniversities',
+                         'needsFinancialAid', 'flagshipInterests', 'enabledModulesCsv', 'ageGroup',
+                         'parentGuardianEmail', 'parentConsentGranted', 'onboardingStep', 'onboardingCompleted',
+                         'aiEnabled', 'aiSharingLevel', 'aiTone', 'appLockPin',
+                         'aiRequestCountToday', 'aiRequestCountMonth', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/items/{itemId} {
+      allow get: if isOwner(userId) && isValidId(itemId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'moduleType', 'title', 'subtitle', 'status', 'priority',
+                         'dueDateEpochDay', 'notes', 'linkUrl', 'metricValue', 'secondaryMetric',
+                         'quarterTag', 'validationCategory', 'customFieldsSummary', 'sortOrder',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'moduleType', 'title', 'subtitle', 'status', 'priority',
+                         'dueDateEpochDay', 'notes', 'linkUrl', 'metricValue', 'secondaryMetric',
+                         'quarterTag', 'validationCategory', 'customFieldsSummary', 'sortOrder',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAscentItem(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidAscentItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'moduleType', 'title', 'subtitle', 'status', 'priority',
+                         'dueDateEpochDay', 'notes', 'linkUrl', 'metricValue', 'secondaryMetric',
+                         'quarterTag', 'validationCategory', 'customFieldsSummary', 'sortOrder',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/ai_messages/{messageId} {
+      allow get: if isOwner(userId) && isValidId(messageId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'featureMode', 'senderRole', 'contentText', 'sharingLevelUsed', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'featureMode', 'senderRole', 'contentText', 'sharingLevelUsed', 'createdAt'
+                       ]) &&
+                       isValidAiMessage(incoming(), userId);
+
+      allow delete: if isOwner(userId) && isValidId(messageId);
+    }
+  }
+}

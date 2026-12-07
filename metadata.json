@@ -1,0 +1,6 @@
+{
+  "name": "Ascent",
+  "description": "A classic collegiate mobile-first college application guide with guided setup, cloud sync, academic & activity modules, and an opt-in AI admissions mentor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

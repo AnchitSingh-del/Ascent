@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "User profile, onboarding state, age gate, DPDP parental consent, and AI Mentor privacy settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "country": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "curriculum": { "type": "string" },
+        "currentGrade": { "type": "string" },
+        "graduationYear": { "type": "integer" },
+        "entryYear": { "type": "integer" },
+        "applicationPlan": { "type": "string" },
+        "intendedMajors": { "type": "string" },
+        "targetUniversities": { "type": "string" },
+        "needsFinancialAid": { "type": "boolean" },
+        "flagshipInterests": { "type": "string" },
+        "enabledModulesCsv": { "type": "string" },
+        "ageGroup": { "type": "string", "enum": ["UNDER_18", "ADULT_18_PLUS"] },
+        "parentGuardianEmail": { "type": "string" },
+        "parentConsentGranted": { "type": "boolean" },
+        "onboardingStep": { "type": "integer" },
+        "onboardingCompleted": { "type": "boolean" },
+        "aiEnabled": { "type": "boolean" },
+        "aiSharingLevel": { "type": "string", "enum": ["MINIMAL", "PLAN_ONLY", "FULL"] },
+        "aiTone": { "type": "string", "enum": ["DIRECT", "ENCOURAGING", "BALANCED"] },
+        "appLockPin": { "type": "string" },
+        "aiRequestCountToday": { "type": "integer" },
+        "aiRequestCountMonth": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "fullName", "country", "schoolName", "curriculum", "currentGrade",
+        "graduationYear", "entryYear", "applicationPlan", "intendedMajors", "targetUniversities",
+        "needsFinancialAid", "flagshipInterests", "enabledModulesCsv", "ageGroup",
+        "parentGuardianEmail", "parentConsentGranted", "onboardingStep", "onboardingCompleted",
+        "aiEnabled", "aiSharingLevel", "aiTone", "appLockPin",
+        "aiRequestCountToday", "aiRequestCountMonth", "createdAt", "updatedAt"
+      ]
+    },
+    "AscentItem": {
+      "title": "AscentItem",
+      "description": "Unified item across all modules (School, Extracurriculars, Projects, Competitions, Testing, Recommenders, Essays, College List, Finances, Milestones, Shares, Custom).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "moduleType": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["TODO", "IN_PROGRESS", "DONE", "OVERDUE"] },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "dueDateEpochDay": { "type": "integer" },
+        "notes": { "type": "string" },
+        "linkUrl": { "type": "string" },
+        "metricValue": { "type": "number" },
+        "secondaryMetric": { "type": "number" },
+        "quarterTag": { "type": "string" },
+        "validationCategory": { "type": "string" },
+        "customFieldsSummary": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "moduleType", "title", "subtitle", "status", "priority",
+        "dueDateEpochDay", "notes", "linkUrl", "metricValue", "secondaryMetric",
+        "quarterTag", "validationCategory", "customFieldsSummary", "sortOrder",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Stored AI Mentor chat turn or coaching report in the user's account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "featureMode": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["USER", "MENTOR"] },
+        "contentText": { "type": "string" },
+        "sharingLevelUsed": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "featureMode", "senderRole", "contentText", "sharingLevelUsed", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Single profile document (docId = 'main') for the authenticated user."
+    },
+    "/users/{userId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/AscentItem" },
+      "description": "User's academic, project, milestone, college list, essay, and module items."
+    },
+    "/users/{userId}/ai_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "User's opt-in AI Mentor conversation history."
+    }
+  }
+}
